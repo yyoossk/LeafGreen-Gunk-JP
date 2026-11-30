@@ -192,6 +192,13 @@ for at in range(0x08000000,0x08300000,4):
 # BagGetQuantityByItemId（ショップの「もっている かず」、リーフグリーン Rev1 0x0809A130）は gBagPockets[pocket-1] を 0x020397D0（= gBagPockets-8）で 引いていた
 # （ほかの 0x020397D0・D4 は Alloc した ポインタで バッグとは べつ）
 assert rd(0x0809A148,4)==struct.pack('<I',0x020397D0); w8(0x0809A148,struct.pack('<I',NEWBAGPOCKETS-8))
+# つかまえた あとの ニックネーム：せってい「ニックネーム」しない で きかない（ファイアレッド 0x081BD5DB / 0x0820833C -> リーフグリーン Rev1）
+assert rd(0x081BD5B7,3)==bytes.fromhex('100d01'); w8(0x081BD5B7,b'\x28'+struct.pack('<I',newsym['BattleScript_JpCaughtNick']))
+assert r32(0x08208318+0xF1*4)==0x0802D0A1; w8(0x08208318+0xF1*4,struct.pack('<I',newsym['JpCmd_trysetcaughtmondexflags']|1))
+# かせきは わたした その場で ふっかつ（REVIVE_STATE を 2 に して すぐ GiveRevivedMon 0x08189085 へ）
+for a,which in ((0x08188FE1,1),(0x0818901F,2),(0x0818905D,3)):
+    assert rd(a,20)==bytes.fromhex('0f007a9318080904166a40010016694001006c02'[:32])+bytes([which,0,0x6c,0x02]), hex(a)
+    w8(a,bytes.fromhex('166a400200')+bytes([0x16,0x69,0x40,which,0])+b'\x05'+struct.pack('<I',0x08189085))
 patch16(0x081088AE,0x2014,0x201C)                 # GoToBagMenu: Alloc(sizeof BagMenuAlloc) 20 -> 28
 patch16(0x08108ED8,0x20AC,0x20D4)                 # list items: 43 -> 53 entries (52 held items + CLOSE)
 assert rd(0x08108F00,4)==struct.pack('<I',0x285); w8(0x08108F00,struct.pack('<I',53*15))
