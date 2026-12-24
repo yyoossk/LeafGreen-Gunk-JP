@@ -1,14 +1,13 @@
 #!/bin/bash
-# 生成物（ROM・ほかのリポジトリから作るファイル）を /home/claude/port に用意する
+# ほかのリポジトリ（Gunk・FRLG+）から作った絵を、リポジトリの assets/ から /home/claude/port に用意する
+# （assets/ は 組み立てた結果を そのまま 入れてあるので、Gunk・FRLG+ を 組み立てなくても 毎回 同じ ROM になる）
 set -e
+R=$(cd "$(dirname "$0")/.." && pwd)
 P=/home/claude/port
-cp -r /home/claude/gunk/graphics/gunk_followers $P/graphics/
-# 連れ歩きの絵が 64x64 の 7ひきは 64x64 の ならび（-mwidth 8 -mheight 8）で 変換しなおす（Gunk は 全部 32x32 の ならび）
-for n in groudon ho_oh kyogre lugia rayquaza steelix wailord; do
-  /home/claude/pret/tools/gbagfx/gbagfx $P/graphics/gunk_followers/$n/overworld.png $P/graphics/gunk_followers/$n/overworld.4bpp -mwidth 8 -mheight 8
-done
-cp /home/claude/gunk/graphics/misc/emoticons.4bpp $P/graphics/misc/emoticons_gunk.4bpp
-F=/home/claude/frlgplus/data/tilesets/secondary/pokemon_center
-cp $F/tiles.4bpp.lz $P/data/hooks/room2ts/
-for i in $(seq 0 15); do cp $F/palettes/$(printf %02d $i).gbapal $P/data/hooks/room2ts/; done
+mkdir -p $P/graphics/gunk_followers $P/data/hooks/room2ts
+cp -r $R/assets/gunk_followers/. $P/graphics/gunk_followers/
+# 連れ歩きの絵が 64x64 の 7ひき（ハガネール・ルギア・ホウオウ・ホエルオー・カイオーガ・グラードン・レックウザ）は
+# assets/ に 64x64 の ならび（gbagfx -mwidth 8 -mheight 8）で 変換した ものが 入っている
+cp $R/assets/emoticons_gunk.4bpp $P/graphics/misc/emoticons_gunk.4bpp
+cp $R/assets/room2ts/* $P/data/hooks/room2ts/
 python3 /home/claude/tools/gen_master.py
