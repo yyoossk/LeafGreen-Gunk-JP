@@ -28,6 +28,8 @@ void CopyObjectGraphicsInfoToSpriteTemplate_WithMovementType(u16 graphicsId, u16
 u8 GetMoveDirectionFastAnimNum(u8 direction);
 extern const union AnimCmd *const sAnimTable_Standard[];
 extern const struct SubspriteTable gObjectEventSpriteOamTables_32x32[];
+extern const struct OamData gObjectEventBaseOam_64x64;
+extern const struct SubspriteTable gObjectEventSpriteOamTables_64x64[];
 
 #define OBJ_EVENT_PAL_TAG_GUNK_FOLLOWER 0x1150
 #define OBJ_EVENT_PAL_TAG_NONE 0x11FF
@@ -79,22 +81,43 @@ u8 JpGetFollowerRunMovementAction(u32 direction)
     return GetRideWaterCurrentMovementAction(direction);
 }
 
+// 絵が 64x64 の ポケモン（overworld.png が 384x64 のもの）
+static bool8 IsBigFollower(u16 species)
+{
+    switch (species)
+    {
+    case SPECIES_STEELIX:
+    case SPECIES_LUGIA:
+    case SPECIES_HO_OH:
+    case SPECIES_WAILORD:
+    case SPECIES_KYOGRE:
+    case SPECIES_GROUDON:
+    case SPECIES_RAYQUAZA:
+        return TRUE;
+    }
+    return FALSE;
+}
+
 bool8 SetGunkFollowerGraphics(u16 species, bool8 shiny)
 {
     static const u8 sFrameOfImage[9] = {0, 2, 4, 1, 1, 3, 3, 5, 5};
     u8 i;
+    u16 size;
 
     if (species == SPECIES_NONE || species >= NUM_SPECIES || sGunkFollowerGfx[species].pic == NULL)
         return FALSE;
+    size = GUNK_FOLLOWER_FRAME_SIZE;
+    if (IsBigFollower(species))
+        size *= 4;      // 64x64 は 32x32 の 4ばい
     for (i = 0; i < ARRAY_COUNT(sGunkFollowerFrames); i++)
     {
-        sGunkFollowerFrames[i].data = (const u8 *)sGunkFollowerGfx[species].pic + sFrameOfImage[i] * GUNK_FOLLOWER_FRAME_SIZE;
-        sGunkFollowerFrames[i].size = GUNK_FOLLOWER_FRAME_SIZE;
+        sGunkFollowerFrames[i].data = (const u8 *)sGunkFollowerGfx[species].pic + sFrameOfImage[i] * size;
+        sGunkFollowerFrames[i].size = size;
     }
     sGunkFollowerGfxInfo.tileTag = TAG_NONE;
     sGunkFollowerGfxInfo.paletteTag = OBJ_EVENT_PAL_TAG_GUNK_FOLLOWER;
     sGunkFollowerGfxInfo.reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE;
-    sGunkFollowerGfxInfo.size = GUNK_FOLLOWER_FRAME_SIZE;
+    sGunkFollowerGfxInfo.size = size;
     sGunkFollowerGfxInfo.width = 32;
     sGunkFollowerGfxInfo.height = 32;
     sGunkFollowerGfxInfo.paletteSlot = PALSLOT_NPC_1;
@@ -104,6 +127,14 @@ bool8 SetGunkFollowerGraphics(u16 species, bool8 shiny)
     sGunkFollowerGfxInfo.tracks = TRACKS_FOOT;
     sGunkFollowerGfxInfo.oam = &gObjectEventBaseOam_32x32;
     sGunkFollowerGfxInfo.subspriteTables = gObjectEventSpriteOamTables_32x32;
+    if (IsBigFollower(species))
+    {
+        sGunkFollowerGfxInfo.width = 64;
+        sGunkFollowerGfxInfo.height = 64;
+        sGunkFollowerGfxInfo.shadowSize = SHADOW_SIZE_L;
+        sGunkFollowerGfxInfo.oam = &gObjectEventBaseOam_64x64;
+        sGunkFollowerGfxInfo.subspriteTables = gObjectEventSpriteOamTables_64x64;
+    }
     for (i = 0; i < ANIM_STD_COUNT; i++)
         gJpFollowerAnims[i] = sAnimTable_Standard[i];
     gJpFollowerAnims[ANIM_RUN_SOUTH] = sAnim_JpFollowerRunSouth;
