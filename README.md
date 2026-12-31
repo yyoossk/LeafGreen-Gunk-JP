@@ -1,14 +1,5 @@
 # リーフグリーン改良パッチ（日本版リーフグリーン用）のソース
 
-## 次の リリース：v1.11.2（準備ずみ・まだ 公開していない）
-「リリース」と 言われたら、このリポジトリの 最新を 取り込んで、次の 1行を 動かす。IPS の zip と、版・CRC・更新履歴を 新しくした HTML が /home/claude/out/release/ に できる。
-
-```
-bash tools/release.sh 今のブログ用HTML
-```
-
-作業用の 環境が 残っていなければ、先に `bash tools/env_setup.sh ROMの置き場所`。更新履歴の 文は `docs/next_release.txt`、CRC は `docs/crc.txt`。リリースが 終わったら、この節を 消す。
-
 「ポケットモンスター リーフグリーン 改良パッチ」のソース一式です。ファイアレッド改良パッチ（yyoossk/FireRed-Gunk-JP）と同じ機能・同じ修正を、日本版リーフグリーンに入れています。
 Pokémon Gunk's FireRed（OnionGunk）と FireRed & LeafGreen+（Deokishisu）の機能を元にしています。
 
