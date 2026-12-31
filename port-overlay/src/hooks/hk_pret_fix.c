@@ -79,7 +79,8 @@ u32 CanTradeSelectedMon(struct Pokemon * playerParty, int partyCount, int monIdx
         (partner->version & 0xFF) != VERSION_SAPPHIRE)
     {
         // Does partner not have National Dex
-        if (!(partner->progressFlagsCopy & 0xF))
+        // 日本版は progressFlags（0x10）だけに 入る。0x12 の progressFlagsCopy は 使われない（いつも 0）
+        if (!(partner->progressFlags & 0xF))
         {
             if (species2[monIdx] == SPECIES_EGG)
                 return CANT_TRADE_PARTNER_EGG_YET;
@@ -159,7 +160,8 @@ void SetWhiteoutRespawnWarpAndHealerNpc(struct WarpData * warp)
 
     if (VarGet(VAR_MAP_SCENE_TRAINER_TOWER) == 1)
     {
-        if (!gSaveBlock1Ptr->trainerTower[gSaveBlock1Ptr->towerChallengeId].spokeToOwner)
+        // 日本版の トレーナータワーの 記録は 1つだけで、spokeToOwner は SaveBlock1+0x3D3E の bit 2
+        if (!(((u8 *)gSaveBlock1Ptr)[0x3D3E] & 4))
             VarSet(VAR_MAP_SCENE_TRAINER_TOWER, 0);
         gSpecialVar_LastTalked = 1;
         warp->x = 4;

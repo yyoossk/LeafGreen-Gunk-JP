@@ -1,3 +1,7 @@
 - [port] Berry Crush text speed: fixed (0x0814BC9A beq->bgt)
 
 - しんぴのチケット：ずかん完成のしょうじょう（賞状）の画面から戻るとマップが読み直され、waitstate の後のスクリプトが動かず、チケットがもらえなかった（ゲームも止まったまま）。FRLG+ と同じく VAR_TEMP_0=2 にして、タマムシマンション3F の ON_FRAME スクリプトで続きを動かすようにした。
+
+- ゴールデンボールブリッジの ロケットだん：戦う前に VAR_MAP_SCENE_ROUTE24=1 に していたので、負けると もう 戦えなかった。きんのたまを もらった ことを FLAG 0x4AE に おぼえて 1回だけに し、VAR は 勝ってから 1 に する（data/hooks/nugget_bridge.s）。前の版で 負けた セーブは VAR=1・トレーナーフラグなし なので、話しかけると 戦える。
+- 通信交換の 判定（CanTradeSelectedMon）：日本版の LinkPlayer は 全国図鑑の 印が progressFlags（0x10）だけに 入り、英語版の progressFlagsCopy（0x12）は いつも 0。0x12 を 見ていたので、タマゴ・No.152〜 が いつも ことわられた（元の ロムには ない バグ）。
+- SetWhiteoutRespawnWarpAndHealerNpc：日本版の トレーナータワーの セーブは 1つだけで、spokeToOwner は SaveBlock1+0x3D3E の bit 2。英語版の 形で 読んでいた（元の ロムには ない バグ）。

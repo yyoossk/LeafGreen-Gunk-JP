@@ -8,7 +8,7 @@
 #   3. agbcc を pret と port に 入れる
 #   4. テスト用の エミュレーター（mGBA を 決まった コミットで）と gbarun を 組み立てる
 #   5. 道具・シンボル・ROM を 置いて、通常版と 151匹揃う版を 組み立てる
-# Gunk・FRLG+ から 作った 絵は assets/ に 入っているので、それらは 組み立てない。
+# Gunk・FRLG+ は、使う関数の ソースと マスターの トレーナーの 表を 読むので 決まった版を 取ってくる（絵は assets/ の ものを 使う）。
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 H=/home/claude
@@ -38,6 +38,15 @@ arm-none-eabi-nm $H/pret/pokeleafgreen_rev1.elf > /tmp/us.nm
 rm -rf $H/port && cp -a $H/pret $H/port
 cp -r $R/port-overlay/. $H/port/
 mkdir -p $H/port/pb $H/port/pb151
+
+echo "== 3b. Gunk と FRLG+"
+[ -d $H/gunk ] || { git clone -q https://github.com/OnionGunk/pokemon-gunks-firered $H/gunk
+  git -C $H/gunk checkout -q da541c9fa7d6bd2ce75c8b110db464e6aae5bc6d
+  git -C $H/gunk apply $R/gunk-jp.patch
+  (cd $H/agbcc_src && ./install.sh $H/gunk >/dev/null)
+  # ヘッダーの 自動生成だけ 使う（リンクは とおらなくて よい）
+  (cd $H/gunk && make -j$J tools >/dev/null 2>&1 && (make -j$J >/tmp/gunkmake.log 2>&1 || true)); }
+[ -d $H/frlgplus ] || { git clone -q https://github.com/Deokishisu/FRLG-Plus $H/frlgplus; git -C $H/frlgplus checkout -q f198fb944256778dd022946ba4be6675b287472f; }
 
 echo "== 4. mGBA と gbarun"
 [ -d $H/mgba_src ] || git clone -q https://github.com/mgba-emu/mgba.git $H/mgba_src

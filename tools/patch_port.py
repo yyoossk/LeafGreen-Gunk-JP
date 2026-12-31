@@ -357,10 +357,13 @@ for _o in range(0,len(rom)-4,4):
     if struct.unpack_from('<I',rom,_o)[0]==0x081834F6 and rom[_o-0x10]==3:   # object template (localId 3) script field
         struct.pack_into('<I',rom,_o,newsym['JpEventScript_CeladonTMClerk']); _n+=1
 print('celadon TM clerk refs',_n); assert _n>=1
-# vanilla bug (FRLG+ fix list): Nugget Bridge Rocket gave unlimited Nuggets if you lost to him -> set the scene var before the battle
-_a=0x08178F05; _old=rd(_a,28)
-assert _old==bytes.fromhex('160f8001005c0364010000469017080f00569017080904166b400100'),_old.hex()
-w8(_a,_old[23:28]+_old[:23])
+# vanilla bug (FRLG+ fix list): Nugget Bridge Rocket gave unlimited Nuggets if you lost to him
+#   -> きんのたまは 1回だけ（FLAG 0x4AE）、負けたら また 戦える（data/hooks/nugget_bridge.s）
+_nb=0x08178EDE
+assert rd(_nb,5)==bytes.fromhex('446e000100') and rd(_nb+28,1)==b'\x67'
+assert rd(_nb-0x63+2,4)==struct.pack('<I',_nb+0x178) and rd(_nb-0x8C+2,4)==rd(_nb-0x1F+2,4)==struct.pack('<I',_nb+0x8C) and rd(_nb+7,4)==struct.pack('<I',_nb+0xB7)
+for _a,_h,_s in [(_nb,'446e000100','Give'),(_nb-0x8C,'0f00','Talk'),(_nb-0x1F,'0f00','Trigger'),(_nb-0x63,'0f00','Post')]:
+    assert rd(_a,len(_h)//2)==bytes.fromhex(_h),hex(_a); w8(_a,b'\x05'+struct.pack('<I',newsym['EventScript_JpNugget'+_s]))
 # vanilla bug (pret BUGFIX): Cmd_getexp re-read Speed instead of Sp. Def for the 2nd double-battle slot after a level up
 patch16(0x0802197E,0x213D,0x213F); patch16(0x08021984,0x80E0,0x8160)
 # vanilla bug (pret BUGFIX): Pokédex area search read the fishing table with the land table size (12 instead of 10)
